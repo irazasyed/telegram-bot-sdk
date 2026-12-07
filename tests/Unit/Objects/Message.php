@@ -20,3 +20,12 @@ it('inits one to many relation', function () {
     expect($message->photo[2])->toBeInstanceOf(PhotoSize::class);
     expect($message->photo[3])->toBeInstanceOf(PhotoSize::class);
 });
+
+it('returns the delete_chat_photo service flag as is', function () {
+    $message = Message::make([
+        'delete_chat_photo' => true,
+    ]);
+
+    expect($message->deleteChatPhoto)->toBeTrue();
+    expect($message->objectType())->toBe('delete_chat_photo');
+});
