@@ -92,7 +92,7 @@ abstract class BaseObject extends Collection
      */
     protected function getRelationValue(string $relativeName, iterable $relativeData): mixed
     {
-        /** @var class-string<BaseObject>|list<class-string<BaseObject>> $relative */
+        /** @var class-string<BaseObject>|list<class-string<BaseObject>>|list<list<class-string<BaseObject>>> $relative */
         $relative = $this->relations()[$relativeName];
 
         if (is_string($relative)) {
@@ -103,12 +103,14 @@ abstract class BaseObject extends Collection
             return $relative::make($relativeData);
         }
 
-        /** @var class-string<BaseObject> $relativeClass */
+        /** @var class-string<BaseObject>|list<class-string<BaseObject>> $relativeClass */
         $relativeClass = $relative[0];
         $relatedObjects = Collection::make();
         // @todo array type can be used in v4
         foreach ($relativeData as $data) {
-            $relatedObjects->add($relativeClass::make($data));
+            $relatedObjects->add(is_array($relativeClass)
+                ? Collection::make($data)->map(fn ($item) => $relativeClass[0]::make($item))
+                : $relativeClass::make($data));
         }
 
         return $relatedObjects;
