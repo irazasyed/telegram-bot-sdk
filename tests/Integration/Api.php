@@ -144,6 +144,16 @@ test('the correct request body data is created when a post method has parameters
         ->and($request->getUri()->getQuery())->toEqual('');
 });
 
+test('sendMessage keeps the response status separate from the message', function () {
+    $data = ['message_id' => 42, 'text' => 'Hello'];
+    $api = api($this->getGuzzleHttpClient([$this->makeFakeServerResponse($data)]), 'Special_Bot_Token');
+
+    $message = $api->sendMessage(sendMessage());
+
+    expect($message->getStatus())->toBeTrue()
+        ->and($message->getRawResponse())->toBe($data);
+});
+
 test('rich message methods serialize InputRichMessage for the correct endpoints', function () {
     $markdown = new InputRichMessage([
         'markdown' => "# Status\n\nAll systems operational.",

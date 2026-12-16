@@ -3,6 +3,18 @@
 use Telegram\Bot\Objects\Message;
 use Telegram\Bot\Objects\PhotoSize;
 
+it('reports false for a failed response or a message without a status', function () {
+    expect(Message::make(['ok' => false, 'result' => []])->getStatus())->toBeFalse()
+        ->and(Message::make(['message_id' => 42])->getStatus())->toBeFalse();
+});
+
+it('reads the current status from an unwrapped message', function () {
+    $message = Message::make(['ok' => true]);
+    $message->put('ok', false);
+
+    expect($message->getStatus())->toBeFalse();
+});
+
 it('inits one to many relation', function () {
     $message = Message::make([
         'photo' => [
