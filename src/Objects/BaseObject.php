@@ -15,6 +15,8 @@ use InvalidArgumentException;
  */
 abstract class BaseObject extends Collection
 {
+    private mixed $responseStatus = null;
+
     /**
      * Builds collection entity.
      *
@@ -22,7 +24,12 @@ abstract class BaseObject extends Collection
      */
     public function __construct($data)
     {
-        parent::__construct($this->getRawResult($data));
+        $result = $this->getRawResult($data);
+        if ($result !== $data) {
+            $this->responseStatus = data_get($data, 'ok');
+        }
+
+        parent::__construct($result);
     }
 
     /**
@@ -147,11 +154,11 @@ abstract class BaseObject extends Collection
     }
 
     /**
-     * Get Status of request.
+     * Return the request status, or false if no status was provided.
      */
     public function getStatus(): mixed
     {
-        return data_get($this->items, 'ok', false);
+        return $this->responseStatus ?? data_get($this->items, 'ok', false);
     }
 
     /**
