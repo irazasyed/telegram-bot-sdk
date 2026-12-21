@@ -5,6 +5,7 @@ namespace Telegram\Bot\Commands;
 use Illuminate\Support\Collection;
 use Telegram\Bot\Answers\Answerable;
 use Telegram\Bot\Api;
+use Telegram\Bot\Helpers\Utf16;
 use Telegram\Bot\Objects\MessageEntity;
 use Telegram\Bot\Objects\Update;
 
@@ -227,7 +228,7 @@ abstract class Command implements CommandInterface
 
     private function cutTextBetween(Collection $splice): string
     {
-        return mb_substr(
+        return Utf16::substr(
             $this->getUpdate()->getMessage()->text ?? '',
             $splice->first(),
             $splice->last() - $splice->first()
@@ -236,7 +237,7 @@ abstract class Command implements CommandInterface
 
     private function cutTextFrom(Collection $splice): string
     {
-        return mb_substr(
+        return Utf16::substr(
             $this->getUpdate()->getMessage()->text ?? '',
             $splice->first()
         );

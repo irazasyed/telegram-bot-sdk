@@ -221,3 +221,26 @@ it('checks the arguments can be detected in a message with multiple commands tha
         'lname' => null,
     ]);
 });
+
+// Telegram counts entity offsets in UTF-16 code units, so the emoji (2 units, 1 code point)
+// moves the command two units from where mb_substr would look.
+test('arguments are parsed when an emoji comes before the command', function () {
+    $update = new Update([
+        'message' => [
+            'text' => "\u{1F44B} /demo John 77",
+            'entities' => [
+                [
+                    'type' => 'bot_command',
+                    'offset' => 3,
+                    'length' => 5,
+                ],
+            ],
+        ],
+    ]);
+    $entity = $update->getMessage()->entities->get(0)->toArray();
+    $this->command->setPattern('{fname} {age}');
+
+    $this->command->make($this->api, $update, $entity);
+
+    expect($this->command->getArguments())->toEqual(['fname' => 'John', 'age' => '77']);
+});
