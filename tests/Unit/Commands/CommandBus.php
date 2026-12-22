@@ -122,6 +122,20 @@ it('can return the command name from a message correctly ignoring the slash', fu
         ->and($commandName02)->toEqual('beginning');
 });
 
+// Telegram counts entity offsets in UTF-16 code units: "سلام " is 5 units but 9 bytes,
+// and the emoji below is 2 units but 4 bytes.
+it('reads the command name when the text before it is Arabic', function () {
+    $commandName = $this->bus->parseCommand('سلام /help', 5, 5);
+
+    expect($commandName)->toEqual('help');
+});
+
+it('reads the command name when an emoji comes before it', function () {
+    $commandName = $this->bus->parseCommand("\u{1F44B} /start now", 3, 6);
+
+    expect($commandName)->toEqual('start');
+});
+
 it('can parse a command from a group of bots', function () {
     $message01 = 'The command is /demo@MyDemo_Bot and is in the middle of the string.';
     $message02 = '/demo@MyDemo_Bot command is at the start of a string.';

@@ -10,6 +10,7 @@ use InvalidArgumentException;
 use Telegram\Bot\Answers\AnswerBus;
 use Telegram\Bot\Api;
 use Telegram\Bot\Exceptions\TelegramSDKException;
+use Telegram\Bot\Helpers\Utf16;
 use Telegram\Bot\Objects\MessageEntity;
 use Telegram\Bot\Objects\Update;
 
@@ -127,7 +128,7 @@ class CommandBus extends AnswerBus
         }
 
         // remove leading slash
-        $command = substr(
+        $command = Utf16::substr(
             $text,
             $offset + 1,
             $length - 1
