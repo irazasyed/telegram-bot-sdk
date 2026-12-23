@@ -2,6 +2,7 @@
 
 namespace Telegram\Bot\Traits;
 
+use Illuminate\Support\Collection;
 use InvalidArgumentException;
 use Telegram\Bot\Exceptions\CouldNotUploadInputFile;
 use Telegram\Bot\Exceptions\TelegramSDKException;
@@ -124,9 +125,24 @@ trait Http
      */
     protected function get(string $endpoint, array $params = []): TelegramResponse
     {
-        $params = $this->replyMarkupToString($params);
+        $params = $this->replyMarkupToString($this->arraysToJson($params));
 
         return $this->sendRequest('GET', $endpoint, $params);
+    }
+
+    /**
+     * JSON-serialize the array and collection parameters, as Telegram ignores PHP's "name[key]=value" format.
+     *
+     * Empty ones are left as they are: Telegram rejects "[]" for a parameter that must be an object.
+     */
+    private function arraysToJson(array $params): array
+    {
+        return array_map(
+            static fn ($value) => (is_array($value) || $value instanceof Collection) && count($value) > 0
+                ? json_encode($value, JSON_THROW_ON_ERROR)
+                : $value,
+            $params
+        );
     }
 
     /**
@@ -288,7 +304,7 @@ trait Http
             return ['multipart' => $params];
         }
 
-        return ['form_params' => $this->replyMarkupToString($params)];
+        return ['form_params' => $this->replyMarkupToString($this->arraysToJson($params))];
     }
 
     /**
@@ -302,7 +318,7 @@ trait Http
         $this->validateInputFileField($params, $inputFileField);
 
         // Iterate through all param options and convert to multipart/form-data.
-        return collect($params)
+        return collect($this->arraysToJson($params))
             ->reject(static fn ($value): bool => $value === null)
             ->map(fn ($contents, $name) => $this->generateMultipartData($contents, $name))
             ->values()
