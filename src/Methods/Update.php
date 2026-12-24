@@ -9,6 +9,7 @@ use Telegram\Bot\Exceptions\TelegramSDKException;
 use Telegram\Bot\FileUpload\InputFile;
 use Telegram\Bot\Objects\Update as UpdateObject;
 use Telegram\Bot\Objects\WebhookInfo;
+use Telegram\Bot\TelegramClient;
 use Telegram\Bot\Traits\Http;
 
 /**
@@ -180,7 +181,12 @@ trait Update
             throw new TelegramSDKException('Invalid URL Provided');
         }
 
-        if (parse_url($url, PHP_URL_SCHEME) !== 'https') {
+        $scheme = parse_url($url, PHP_URL_SCHEME);
+
+        // A self-hosted Bot API server (custom base bot url) also accepts HTTP webhooks.
+        $selfHosted = parse_url($this->baseBotUrl ?? TelegramClient::BASE_BOT_URL, PHP_URL_HOST) !== 'api.telegram.org';
+
+        if ($scheme !== 'https' && ! ($selfHosted && $scheme === 'http')) {
             throw new TelegramSDKException('Invalid URL, should be a HTTPS url.');
         }
     }
