@@ -63,7 +63,7 @@ final class Entities
         $syntax = $this->syntax();
 
         foreach (array_reverse($this->entities) as $entity) {
-            $value = mb_substr($this->text, $entity['offset'], $entity['length']);
+            $value = Utf16::substr($this->text, $entity['offset'], $entity['length']);
             $type = $entity['type'];
             $replacement = match ($type) {
                 'text_link' => sprintf($syntax[$type][$this->mode], $value, $entity['url']),
@@ -71,7 +71,9 @@ final class Entities
                 default => sprintf($syntax[$type][$this->mode], $value),
             };
 
-            $this->text = substr_replace($this->text, $replacement, $entity['offset'], $entity['length']);
+            $this->text = Utf16::substr($this->text, 0, $entity['offset'])
+                .$replacement
+                .Utf16::substr($this->text, $entity['offset'] + $entity['length']);
         }
 
         return $this->text;
